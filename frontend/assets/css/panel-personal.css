@@ -868,6 +868,23 @@ body.panel-personal {
     gap: 12px;
 }
 
+/* Modal de previsualización de factura (oficina) */
+.factura-totales {
+    width: 100%;
+    margin-top: 16px;
+}
+
+.factura-totales td {
+    padding: 6px 0;
+}
+
+/* Modal ancho para tablas (listado de facturas de la oficina) */
+.modal-ancha {
+    max-width: 900px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
 /* ---------- Tablet (menos de 1032 px) ---------- */
 @media (max-width: 1032px) {
     .layout {

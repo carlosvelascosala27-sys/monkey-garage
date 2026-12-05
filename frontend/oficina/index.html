@@ -149,7 +149,7 @@
                 <section class="bloque" data-seccion="facturas">
                     <header class="cabecera-seccion">
                         <h2>Facturas</h2>
-                        <a href="#">Ver todas</a>
+                        <a href="#" id="btn-ver-facturas">Ver todas</a>
                     </header>
 
                     <p id="aviso-por-facturar" class="vacio">Nada pendiente de facturar</p>
@@ -224,6 +224,77 @@
                         <button type="submit" class="btn btn-principal">Guardar</button>
                     </form>
                 </div>
+            </div>
+        </div>
+
+        <div id="modal-factura" class="modal-fondo">
+            <div class="modal-caja">
+                <button type="button" id="cerrar-modal-factura" class="modal-cerrar" aria-label="Cerrar">X</button>
+
+                <h2 id="titulo-factura">Factura de la cita</h2>
+                <p class="secundario">Revisa el desglose antes de emitirla. Una factura emitida no se puede modificar.</p>
+
+                <h3>Mano de obra</h3>
+                <p id="factura-horas">0 h × 45,00 €</p>
+
+                <h3>Piezas</h3>
+                <div class="tabla-contenedor">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Pieza</th>
+                                <th class="numero">Cantidad</th>
+                                <th class="numero">Importe</th>
+                            </tr>
+                        </thead>
+                        <tbody id="factura-piezas"></tbody>
+                    </table>
+                </div>
+
+                <table class="factura-totales">
+                    <tbody>
+                        <tr><td>Mano de obra</td><td class="numero" id="factura-mano-obra">0,00 €</td></tr>
+                        <tr><td>Subtotal</td><td class="numero" id="factura-subtotal">0,00 €</td></tr>
+                        <tr><td>IVA (21 %)</td><td class="numero" id="factura-iva">0,00 €</td></tr>
+                        <tr><td><strong>Total</strong></td><td class="numero total" id="factura-total">0,00 €</td></tr>
+                    </tbody>
+                </table>
+
+                <p id="mensaje-factura" class="mensaje"></p>
+
+                <div class="acciones">
+                    <button type="button" class="btn-texto" id="btn-cancelar-factura">Cancelar</button>
+                    <button type="button" class="btn btn-principal" id="btn-emitir-factura">Emitir factura</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-facturas" class="modal-fondo">
+            <div class="modal-caja modal-ancha">
+                <button type="button" id="cerrar-modal-facturas" class="modal-cerrar" aria-label="Cerrar">X</button>
+
+                <h2>Facturas emitidas</h2>
+                <input id="buscar-factura" class="buscador" type="search" placeholder="Buscar por DNI o matrícula" aria-label="Buscar factura">
+
+                <p id="mensaje-facturas" class="mensaje"></p>
+
+                <div class="tabla-contenedor">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nº</th>
+                                <th>Fecha</th>
+                                <th>Vehículo</th>
+                                <th class="col-extra">Cliente</th>
+                                <th class="numero">Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-facturas"></tbody>
+                    </table>
+                </div>
+
+                <nav class="paginador" id="paginador-facturas"></nav>
             </div>
         </div>
 

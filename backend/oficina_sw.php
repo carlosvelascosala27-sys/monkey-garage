@@ -4,6 +4,7 @@ require_once __DIR__ . '/model/Usuario.php';
 require_once __DIR__ . '/model/Cita.php';
 require_once __DIR__ . '/model/Vehiculo.php';
 require_once __DIR__ . '/model/Cliente.php';
+require_once __DIR__ . '/model/Factura.php';
 
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -365,6 +366,154 @@ switch($accion){
         }
 
         break;
+
+
+    case 'generar_factura':
+        $id_cita = $datos['id_cita'] ?? 0;
+        $cita = Cita::buscarPorId($id_cita);
+        if($cita === null){
+            echo json_encode([
+                "success" => false,
+                "msg" => "Cita no encontrada.",
+                "data" => [],
+                
+            ]);
+            exit;
+        }
+
+        $estadoCita = $cita->estado;
+        if($estadoCita !== 'finalizada'){
+            echo json_encode([
+                "success" => false,
+                "msg" => "La cita no está finalizada, no se puede generar la factura.",
+                "data" => [],
+            
+            ]);
+            exit;
+        }
+
+        $facturaCita = Factura::existeFacturaParaCita($id_cita);
+        if($facturaCita === true){
+            echo json_encode([
+                "success" => false,
+                "msg" => "Ya existe una factura para esta cita.",
+                "data" => [],
+                
+            ]);
+            exit;
+        }
+
+        $factura = Factura::generarDesdeCita($cita);
+        if($factura->insert() === false){
+            echo json_encode([
+                "success" => false,
+                "msg" => "Error al generar la factura.",
+                "data" => []
+            ]);
+            exit;
+        }
+
+        echo json_encode([
+            "success" => true,
+            "msg" => "Factura generada correctamente.",
+            "data" => [
+                "numero_factura" => $factura->numero_factura,
+                "id_cita" => $factura->id_cita,
+                "fecha" => $factura->fecha,
+                "mano_obra" => $factura->mano_obra,
+                "subtotal" => $factura->subtotal,
+                "iva" => $factura->iva,
+                "total" => $factura->total
+            ]
+        ]);
+        break;
+
+
+    case 'previsualizar_facturas':
+        $id_cita = $datos['id_cita'] ?? 0;
+        $cita = Cita::buscarPorId($id_cita);
+        if($cita === null){
+            echo json_encode([
+                "success" => false,
+                "msg" => "Cita no encontrada.",
+                "data" => [],
+                
+            ]);
+            exit;
+        }
+
+        $estadoCita = $cita->estado;
+        if($estadoCita !== 'finalizada'){
+            echo json_encode([
+                "success" => false,
+                "msg" => "La cita no está finalizada, no se puede generar la factura.",
+                "data" => [],
+            
+            ]);
+            exit;
+        }
+
+        $facturaCita = Factura::existeFacturaParaCita($id_cita);
+        if($facturaCita === true){
+            echo json_encode([
+                "success" => false,
+                "msg" => "Ya existe una factura para esta cita.",
+                "data" => [],
+                
+            ]);
+            exit;
+        }
+
+        $factura = Factura::generarDesdeCita($cita);
+        echo json_encode([
+            "success" => true,
+            "msg" => "Factura previsualizada correctamente.",
+            "data" => [
+                "id_cita" => $cita->id_cita,
+                "horas" => $cita->horas_trabajadas ?? 0,
+                "mano_obra" => $factura->mano_obra,
+                "piezas" => $cita->listarPiezas(),
+                "subtotal" => $factura->subtotal,
+                "iva" => $factura->iva,
+                "total" => $factura->total
+            ]
+        ]);
+
+        break;
+
+
+    case 'listar_facturas':
+        $texto = $datos['texto'] ?? '';
+
+        // Validar y establecer la página
+        $pagina = (int) ($datos['pagina'] ?? 1);
+        if ($pagina < 1){
+            $pagina = 1;
+        }
+
+        $tamano = 5;
+
+        $facturas = Factura::getPagina($texto, $pagina, $tamano);
+        $total = Factura::contarFacturas($texto);
+        echo json_encode([
+            "success" => true,
+            "msg" => "Facturas obtenidas correctamente.",
+            "data" => [
+                "facturas" => $facturas,
+                "total" => $total,
+                "tamano" => $tamano
+            ]
+        ]);
+        break;
+
+    case 'resumen_facturas':
+        $resumen = Factura::resumenMes();
+        echo json_encode([
+            "success" => true,
+            "msg" => "Resumen de facturas obtenido correctamente.",
+            "data" => $resumen
+        ]);
+    break;
 
     
 
