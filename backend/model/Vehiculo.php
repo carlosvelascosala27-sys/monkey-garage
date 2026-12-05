@@ -128,4 +128,39 @@ class Vehiculo{
             
         }
     }
+
+    public static function getPagina($texto, $pagina, $tamano){
+        $conexion = Conexion::getInstance();
+        $pdo = $conexion->getConnection();
+        $sql = "SELECT v.*, cl.nombre, cl.apellidos
+                FROM vehiculo v
+                JOIN cliente cl ON v.cliente_dni = cl.dni
+                WHERE v.cliente_dni LIKE :dni OR v.matricula LIKE :matricula
+                ORDER BY v.matricula ASC
+                LIMIT :limite OFFSET :desplazamiento";
+        $busqueda = '%' . $texto . '%';
+        $desplazamiento = ($pagina - 1) * $tamano;
+        $stmt = $pdo->prepare($sql);
+        $stmt->bindParam(':dni', $busqueda, PDO::PARAM_STR);
+        $stmt->bindParam(':matricula', $busqueda, PDO::PARAM_STR);
+        $stmt->bindParam(':limite', $tamano, PDO::PARAM_INT);
+        $stmt->bindParam(':desplazamiento', $desplazamiento, PDO::PARAM_INT);
+
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function contarVehiculos($texto){
+        $conexion = Conexion::getInstance();
+        $pdo = $conexion->getConnection();
+        $sql = "SELECT COUNT(*) AS total
+                FROM vehiculo v
+                WHERE v.cliente_dni LIKE :dni OR v.matricula LIKE :matricula";
+        $busqueda = '%' . $texto . '%';
+        $stmt = $pdo->prepare($sql);
+        $stmt->bindParam(':dni', $busqueda, PDO::PARAM_STR);
+        $stmt->bindParam(':matricula', $busqueda, PDO::PARAM_STR);
+        $stmt->execute();
+        return(int) $stmt->fetch(PDO::FETCH_ASSOC)['total'];
+    }
 }

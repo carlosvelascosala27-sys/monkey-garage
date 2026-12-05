@@ -104,5 +104,22 @@ class Cliente{
         }
     }
 
+    public static function buscarPorDni($dni){
+        try{
+            $conexion = Conexion::getInstance();
+            $pdo = $conexion->getConnection();
+            $sql = "SELECT dni, nombre, apellidos, telefono FROM cliente WHERE dni = :dni";
+            $stmt = $pdo->prepare($sql);
+
+            $stmt->bindParam(':dni', $dni, PDO::PARAM_STR);
+            $stmt->execute();
+            return $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        }catch(Exception $e){
+            throw new Exception($e->getMessage(), 1);
+            
+        }
+    }
+
 
 }

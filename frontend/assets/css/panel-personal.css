@@ -861,6 +861,13 @@ body.panel-personal {
     cursor: pointer;
 }
 
+/* Formulario de alta y edición de vehículos (oficina) */
+.form-vehiculo {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
 /* ---------- Tablet (menos de 1032 px) ---------- */
 @media (max-width: 1032px) {
     .layout {

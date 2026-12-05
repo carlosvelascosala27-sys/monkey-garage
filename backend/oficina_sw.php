@@ -2,6 +2,8 @@
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/model/Usuario.php';
 require_once __DIR__ . '/model/Cita.php';
+require_once __DIR__ . '/model/Vehiculo.php';
+require_once __DIR__ . '/model/Cliente.php';
 
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -168,6 +170,203 @@ switch($accion){
             ]
         ]);
     break;
+
+    case 'listar_vehiculos':
+        $texto = $datos['texto'] ?? '';
+
+        // Validar y establecer la página
+        $pagina = (int) ($datos['pagina'] ?? 1);
+        if ($pagina < 1){
+            $pagina = 1;
+
+        } 
+
+        $tamano = 5;
+
+
+        $vehiculos = Vehiculo::getPagina($texto, $pagina, $tamano);
+        $total = Vehiculo::contarVehiculos($texto);
+        echo json_encode([
+            "success" => true,
+            "msg" => "Vehículos obtenidos correctamente.",
+            "data" => [
+                "vehiculos" => $vehiculos,
+                "total" => $total,
+                "tamano" => $tamano
+            ]
+        ]);
+    break;
+
+
+    case 'borrar_vehiculos':
+        $matricula = $datos['matricula'] ?? '';
+        $vehiculo = Vehiculo::comprobarVehiculo($matricula);
+        if ($vehiculo === false){
+            echo json_encode([
+            "success" => false,
+            "msg" => "El vehiculo no existe",
+            "data" => []
+        ]);
+        exit;
+        }else{
+
+            $datos_vehiculo = new Vehiculo ($vehiculo['matricula'], $vehiculo['cliente_dni'], $vehiculo['marca'], $vehiculo['modelo']);
+            try{
+                $borrar = $datos_vehiculo->delete();
+            } catch (PDOException $e) {
+                echo json_encode([
+                    "success" => false,
+                    "msg" => "No se puede borrar este vehículo porque tiene citas asociadas.",
+                    "data" => []
+                ]);
+                exit;
+            }
+            if($borrar === true){
+                echo json_encode([
+                "success" => true,
+                "msg" => "Los datos del vehiculo se han borrado",
+                "data" => []
+            ]);
+            exit;
+
+            }else{
+                echo json_encode([
+                "success" => false,
+                "msg" => "El vehiculo no se ha podido borrar",
+                "data" => []
+            ]);
+            exit;
+            }
+        }
+        
+        break;
+
+
+
+    case 'crear_vehiculos':
+        $matricula = strtoupper(trim($datos['matricula'] ?? ''));
+        $cliente_dni = $datos['cliente_dni'] ?? '';
+        $marca = $datos['marca'] ?? '';
+        $modelo = $datos['modelo'] ?? '';
+        $anio = $datos['anio'] ?? '';
+        $color = $datos['color'] ?? '';
+        $combustible = $datos['combustible'] ?? '';
+        $transmision = $datos['transmision'] ?? '';
+        $kilometros = $datos['kilometros'] ?? '';
+        
+        // Validar los datos obligatorios
+        if(empty($matricula) || empty($cliente_dni) || empty($marca) || empty($modelo) || empty($anio) || empty($color) || empty($combustible) || empty($transmision) || $kilometros === ''){
+            echo json_encode([
+                "success" => false,
+                "msg" => "Faltan datos obligatorios.",
+                "data" => []
+            ]);
+            exit;
+        }
+
+        $cliente = Cliente::buscarPorDni($cliente_dni);
+
+        if($cliente === false){
+            echo json_encode([
+                "success" => false,
+                "msg" => "Cliente no encontrado.",
+                "data" => []
+            ]);
+            exit;
+        }
+
+        $vehiculo = Vehiculo::comprobarVehiculo($matricula);
+
+        if($vehiculo !== false){
+            echo json_encode([
+                "success" => false,
+                "msg" => "El vehículo ya existe.",
+                "data" => []
+            ]);
+            exit;
+        }
+
+        try{
+            $nuevoVehiculo = new Vehiculo($matricula, $cliente_dni, $marca, $modelo, $anio, $color, $combustible, $transmision, $kilometros);
+
+            $nuevoVehiculo->insert();
+            echo json_encode([
+                "success" => true,
+                "msg" => "Vehículo creado correctamente.",
+                "data" => []
+            ]);
+
+        }catch(Exception $e){
+            echo json_encode([
+                "success" => false,
+                "msg" => "Error al crear el vehículo",
+                "data" => []
+            ]);
+            exit;
+        }
+
+
+        break;
+
+
+    case 'editar_vehiculos':
+        $matricula = strtoupper(trim($datos['matricula'] ?? ''));
+        $marca = $datos['marca'] ?? '';
+        $modelo = $datos['modelo'] ?? '';
+        $anio = $datos['anio'] ?? '';
+        $color = $datos['color'] ?? '';
+        $combustible = $datos['combustible'] ?? '';
+        $transmision = $datos['transmision'] ?? '';
+        $kilometros = $datos['kilometros'] ?? '';
+
+        // Validar los datos obligatorios
+        if(empty($matricula) || empty($marca) || empty($modelo) || empty($anio) || empty($color) || empty($combustible) || empty($transmision) || $kilometros === ''){
+            echo json_encode([
+                "success" => false,
+                "msg" => "Faltan datos obligatorios.",
+                "data" => []
+            ]);
+            exit;
+        }
+
+        $vehiculoExistente = Vehiculo::comprobarVehiculo($matricula);
+
+        if($vehiculoExistente === false){
+            echo json_encode([
+                "success" => false,
+                "msg" => "El vehículo no existe.",
+                "data" => []
+            ]);
+            exit;
+        }
+
+        try{
+            $vehiculo = new Vehiculo($matricula, $vehiculoExistente['cliente_dni'], $marca, $modelo, $anio, $color, $combustible, $transmision, $kilometros);
+            if ($vehiculo->update()) {
+                echo json_encode([
+                    "success" => true,
+                    "msg" => "Vehículo actualizado correctamente.",
+                    "data" => []
+                ]);
+            } else {
+                echo json_encode([
+                    "success" => false,
+                    "msg" => "No se pudo actualizar el vehículo.",
+                    "data" => []
+                ]);
+            }
+        }catch(Exception $e){
+            echo json_encode([
+                "success" => false,
+                "msg" => "Error al actualizar el vehículo",
+                "data" => []
+            ]);
+            exit;
+        }
+
+        break;
+
+    
 
 
     default:

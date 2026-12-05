@@ -116,11 +116,13 @@
                     -->
                     <ul class="lista" id="lista-taller"></ul>
                 </section>
-
-                <section class="bloque" data-seccion="vehiculos">
+                    <section class="bloque" data-seccion="vehiculos">
                     <header class="cabecera-seccion">
                         <h2>Vehículos</h2>
-                        <input id="buscar-vehiculo" class="buscador" type="search" placeholder="Buscar matrícula o modelo" aria-label="Buscar vehículo">
+                        <div class="acciones">
+                            <input id="buscar-vehiculo" class="buscador" type="search" placeholder="Buscar por DNI o matrícula" aria-label="Buscar vehículo">
+                            <button type="button" class="btn btn-principal btn-pequeno" id="btn-nuevo-vehiculo">+ Nuevo vehículo</button>
+                        </div>
                     </header>
 
                     <p id="mensaje-vehiculos" class="mensaje"></p>
@@ -140,6 +142,8 @@
                             <tbody id="tabla-vehiculos"></tbody>
                         </table>
                     </div>
+
+                    <nav class="paginador" id="paginador-vehiculos"></nav>
                 </section>
 
                 <section class="bloque" data-seccion="facturas">
@@ -164,7 +168,62 @@
         <div id="modal-oficina" class="modal-fondo">
             <div class="modal-caja">
                 <button type="button" id="cerrar-modal-oficina" class="modal-cerrar" aria-label="Cerrar">X</button>
-                <div id="contenido-modal-oficina"></div>
+                <div id="contenido-modal-oficina">
+                    <h2 id="titulo-form-vehiculo">Nuevo vehículo</h2>
+
+                    <form id="form-vehiculo" class="form-vehiculo">
+                        <div>
+                            <label class="etiqueta-campo" for="fv-matricula">Matrícula</label>
+                            <input id="fv-matricula" type="text" maxlength="10" required>
+                        </div>
+                        <div>
+                            <label class="etiqueta-campo" for="fv-dni">DNI del cliente</label>
+                            <input id="fv-dni" type="text" maxlength="9" required>
+                        </div>
+                        <div>
+                            <label class="etiqueta-campo" for="fv-marca">Marca</label>
+                            <input id="fv-marca" type="text" maxlength="50" required>
+                        </div>
+                        <div>
+                            <label class="etiqueta-campo" for="fv-modelo">Modelo</label>
+                            <input id="fv-modelo" type="text" maxlength="50" required>
+                        </div>
+                        <div>
+                            <label class="etiqueta-campo" for="fv-anio">Año</label>
+                            <input id="fv-anio" type="number" min="1900" required>
+                        </div>
+                        <div>
+                            <label class="etiqueta-campo" for="fv-color">Color</label>
+                            <input id="fv-color" type="text" maxlength="30" required>
+                        </div>
+                        <div>
+                            <label class="etiqueta-campo" for="fv-combustible">Combustible</label>
+                            <select id="fv-combustible" required>
+                                <option value="">Elegir…</option>
+                                <option value="gasolina">Gasolina</option>
+                                <option value="diesel">Diésel</option>
+                                <option value="hibrido">Híbrido</option>
+                                <option value="electrico">Eléctrico</option>
+                                <option value="glp">GLP</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="etiqueta-campo" for="fv-transmision">Transmisión</label>
+                            <select id="fv-transmision" required>
+                                <option value="">Elegir…</option>
+                                <option value="manual">Manual</option>
+                                <option value="automatico">Automático</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="etiqueta-campo" for="fv-kilometros">Kilómetros</label>
+                            <input id="fv-kilometros" type="number" min="0" required>
+                        </div>
+
+                        <p id="mensaje-form-vehiculo" class="mensaje"></p>
+                        <button type="submit" class="btn btn-principal">Guardar</button>
+                    </form>
+                </div>
             </div>
         </div>
 
