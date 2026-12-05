@@ -104,6 +104,21 @@ class Usuario{
 
     }
 
+
+    public static function getMecanicos(){
+        try{
+            $conexion = Conexion::getInstance();
+            $pdo = $conexion->getConnection();
+            $sql = "SELECT login, nombre FROM usuario WHERE rol = 'mecanico' ORDER BY nombre";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }catch(Exception $e){
+            throw new Exception($e->getMessage(), 1);
+
+        }
+    }
+
     public static function buscarPorLogin($login){
         try{
             $conexion = Conexion::getInstance();

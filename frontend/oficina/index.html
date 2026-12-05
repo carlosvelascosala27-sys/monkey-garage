@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="Panel de oficina de Monkey Garage: citas, clientes, vehículos y facturas.">
+        <meta name="description" content="Panel de oficina de Monkey Garage: citas, vehículos y facturas.">
         <title>Monkey Garage - Panel de oficina</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,6 @@
                 <nav>
                     <a href="#" class="activo" data-seccion="resumen">Resumen</a>
                     <a href="#" data-seccion="citas">Citas <span class="contador" id="contador-citas">0</span></a>
-                    <a href="#" data-seccion="clientes">Clientes</a>
                     <a href="#" data-seccion="vehiculos">Vehículos</a>
                     <a href="#" data-seccion="facturas">Facturas</a>
                 </nav>
@@ -43,10 +42,6 @@
                     <div>
                         <p class="ruta">Oficina / Resumen</p>
                         <h1>Buenos días, <span id="nombre-usuario"></span></h1>
-                    </div>
-                    <div class="acciones">
-                        <button type="button" class="btn btn-secundario" id="btn-nuevo-cliente">+ Nuevo cliente</button>
-                        <button type="button" class="btn btn-principal" id="btn-nueva-cita">+ Nueva cita</button>
                     </div>
                 </header>
 
@@ -76,7 +71,6 @@
                 <section class="bloque destacado" data-seccion="citas">
                     <header class="cabecera-seccion">
                         <h2>Citas por confirmar</h2>
-                        <a href="#">Ver todas las citas</a>
                     </header>
 
                     <p id="mensaje-pendientes" class="mensaje"></p>
@@ -102,46 +96,26 @@
                     <div id="lista-pendientes"></div>
                 </section>
 
-                <div class="columnas">
-                    <section class="bloque" data-seccion="citas">
-                        <header class="cabecera-seccion">
-                            <h2>En el taller ahora</h2>
-                        </header>
+                <section class="bloque" data-seccion="citas">
+                    <header class="cabecera-seccion">
+                        <h2>En el taller ahora</h2>
+                    </header>
 
-                        <p id="mensaje-taller" class="mensaje"></p>
+                    <p id="mensaje-taller" class="mensaje"></p>
 
-                        <!-- Ejemplo de cada li:
-                        <li>
-                            <div class="con-matricula">
-                                <span class="matricula">8901GHJ</span>
-                                <div><strong>BMW Serie 1, cambio de embrague</strong><span class="secundario">Lucía Ferrer, 3,5 h trabajadas</span></div>
-                            </div>
-                            <div class="pasos" role="img" aria-label="Paso 3 de 4: en reparación">
-                                <span class="hecho"></span><span class="hecho"></span><span class="hecho"></span><span></span>
-                            </div>
-                        </li>
-                        -->
-                        <ul class="lista" id="lista-taller"></ul>
-                    </section>
-
-                    <section class="bloque" data-seccion="clientes">
-                        <header class="cabecera-seccion">
-                            <h2>Clientes</h2>
-                            <a href="#">Ver todos</a>
-                        </header>
-
-                        <label class="etiqueta-campo" for="buscar-cliente">Buscar por nombre, DNI o matrícula</label>
-                        <input id="buscar-cliente" type="search" placeholder="Ej. 12345678A">
-
-                        <!-- Ejemplo de cada li:
-                        <li>
-                            <div><strong>Juan Martínez Pérez</strong><span class="secundario">12345678A, 600 111 222</span></div>
-                            <span class="secundario">2 coches</span>
-                        </li>
-                        -->
-                        <ul class="lista" id="lista-clientes"></ul>
-                    </section>
-                </div>
+                    <!-- Ejemplo de cada li:
+                    <li>
+                        <div class="con-matricula">
+                            <span class="matricula">8901GHJ</span>
+                            <div><strong>BMW Serie 1, cambio de embrague</strong><span class="secundario">Lucía Ferrer, 3,5 h trabajadas</span></div>
+                        </div>
+                        <div class="pasos" role="img" aria-label="Paso 3 de 4: en reparación">
+                            <span class="hecho"></span><span class="hecho"></span><span class="hecho"></span><span></span>
+                        </div>
+                    </li>
+                    -->
+                    <ul class="lista" id="lista-taller"></ul>
+                </section>
 
                 <section class="bloque" data-seccion="vehiculos">
                     <header class="cabecera-seccion">
@@ -195,6 +169,6 @@
         </div>
 
         <script src="../assets/js/api.js"></script>
-        <!-- <script src="../assets/js/oficina.js"></script> -->
+        <script src="../assets/js/oficina.js"></script>
     </body>
 </html>

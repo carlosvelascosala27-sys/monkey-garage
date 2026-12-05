@@ -259,6 +259,21 @@ class Cita{
             $fila['id_cita']
         );
     }
+
+
+    public static function getTodasCitasConDatos(){
+        $conexion = Conexion::getInstance();
+        $pdo = $conexion->getConnection();
+        $sql = "SELECT c.*, v.marca, v.modelo, cl.nombre, cl.apellidos
+                FROM cita c
+                JOIN vehiculo v ON c.vehiculo_matricula = v.matricula
+                JOIN cliente cl ON v.cliente_dni = cl.dni
+                ORDER BY ABS(DATEDIFF(c.fecha, CURDATE()));";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+    }
 }
 
 
