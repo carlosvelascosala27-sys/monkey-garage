@@ -104,6 +104,21 @@ class Usuario{
 
     }
 
+
+    public static function getMecanicos(){
+        try{
+            $conexion = Conexion::getInstance();
+            $pdo = $conexion->getConnection();
+            $sql = "SELECT login, nombre FROM usuario WHERE rol = 'mecanico' ORDER BY nombre";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }catch(Exception $e){
+            throw new Exception($e->getMessage(), 1);
+
+        }
+    }
+
     public static function buscarPorLogin($login){
         try{
             $conexion = Conexion::getInstance();
@@ -160,9 +175,10 @@ class Usuario{
 
     public function generarAuthKey(){
         $config = require __DIR__ . '/../../config.php';
-        $this->auth_key = bin2hex(random_bytes(32));
+        $fecha_inicio = date('Y-m-d H:i:s');
+        $frase = bin2hex(random_bytes(16));
+        $this->auth_key = hash('sha256', $this->login . $fecha_inicio . $frase);
         $this->auth_expira = date('Y-m-d H:i:s', time() + $config['duracion_token'] * 3600);
-
         $conexion = Conexion::getInstance();
         $pdo = $conexion->getConnection();
         $sql = "UPDATE usuario SET auth_key = :auth, auth_expira = :expira WHERE login = :login";
@@ -174,6 +190,19 @@ class Usuario{
         
         return $this->auth_key;
 
+    }
+    // Devuelve solo el personal (admin, oficina y mecánicos), sin la contraseña
+    public static function getPersonal(){
+        try{
+            $conexion = Conexion::getInstance();
+            $pdo = $conexion->getConnection();
+            $sql = "SELECT login, nombre, rol FROM usuario WHERE rol <> 'cliente' ORDER BY rol, login";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }catch(Exception $e){
+            throw new Exception($e->getMessage(), 1);
+        }
     }
 
 

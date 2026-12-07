@@ -87,5 +87,39 @@ class Cliente{
         }
     }
 
+    public static function buscarPorLogin($usuario_login){
+        try{
+            $conexion = Conexion::getInstance();
+            $pdo = $conexion->getConnection();
+            $sql = "SELECT dni, nombre FROM cliente WHERE usuario_login = :usuario_login";
+            $stmt = $pdo->prepare($sql);
+
+            $stmt->bindParam(':usuario_login', $usuario_login, PDO::PARAM_STR);
+            $stmt->execute();
+            return $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        }catch(Exception $e){
+            throw new Exception($e->getMessage(), 1);
+            
+        }
+    }
+
+    public static function buscarPorDni($dni){
+        try{
+            $conexion = Conexion::getInstance();
+            $pdo = $conexion->getConnection();
+            $sql = "SELECT dni, nombre, apellidos, telefono FROM cliente WHERE dni = :dni";
+            $stmt = $pdo->prepare($sql);
+
+            $stmt->bindParam(':dni', $dni, PDO::PARAM_STR);
+            $stmt->execute();
+            return $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        }catch(Exception $e){
+            throw new Exception($e->getMessage(), 1);
+            
+        }
+    }
+
 
 }

@@ -18,7 +18,10 @@ class Cita{
         $this->estado = $estado;
         $this->horas_trabajadas = $horas_trabajadas;
         $this->id_cita = $id_cita;
-        $this->validarMecanico($mecanico_login);
+        if($mecanico_login !== null){
+            $this->validarMecanico($mecanico_login);
+
+        }
         $this->mecanico_login = $mecanico_login;
     }
 
@@ -35,7 +38,10 @@ class Cita{
         $set = ['mecanico_login', 'fecha', 'motivo', 'estado', 'horas_trabajadas'];
         if(in_array($property, $set, true)){
             if ($property === 'mecanico_login') {
-                $this->validarMecanico($valor);
+                if ($valor !== null){
+                    $this->validarMecanico($valor);
+
+                }
             }
             $this->$property = $valor;
         } else{
@@ -144,14 +150,31 @@ class Cita{
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public static function getCitasPorCliente($dni) {
+    public static function getCitasPorCliente($dni, $pagina, $tamano_pagina) {
         $conexion = Conexion::getInstance();
         $pdo = $conexion->getConnection();
-        $sql = "SELECT c.* FROM cita c JOIN vehiculo v ON c.vehiculo_matricula = v.matricula WHERE v.cliente_dni = :dni";
+        $sql = "SELECT c.* FROM cita c JOIN vehiculo v ON c.vehiculo_matricula = v.matricula WHERE v.cliente_dni = :dni ORDER BY ABS(DATEDIFF(c.fecha, CURDATE()))  LIMIT :limite OFFSET :desplazamiento";
+        $desplazamiento = ($pagina - 1) * $tamano_pagina;
         $stmt = $pdo->prepare($sql);
         $stmt->bindParam(':dni', $dni, PDO::PARAM_STR);
+        $stmt->bindParam(':limite', $tamano_pagina, PDO::PARAM_INT);
+        $stmt->bindParam(':desplazamiento', $desplazamiento, PDO::PARAM_INT);
+
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function contarCitasPorCliente($dni){
+        $conexion = Conexion::getInstance();
+        $pdo = $conexion->getConnection();
+        $sql = "SELECT COUNT(*) FROM cita c JOIN vehiculo v ON c.vehiculo_matricula = v.matricula WHERE v.cliente_dni = :dni";
+        $stmt = $pdo->prepare($sql);
+        $stmt->bindParam(':dni', $dni, PDO::PARAM_STR);
+        
+
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
+        
     }
 
     private function validarMecanico($login) {
@@ -160,4 +183,98 @@ class Cita{
             throw new Exception("El usuario $login no es un mecánico", 1);
         }
     }
+
+    public static function getHorasOcupadas(){
+        $conexion = Conexion::getInstance();
+        $pdo = $conexion->getConnection();
+        $sql = "SELECT fecha FROM cita WHERE estado IN ('pendiente', 'confirmada') AND fecha >= CURDATE()";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    }
+
+    public static function getUltimaModificacion($dni){
+        $conexion = Conexion::getInstance();
+        $pdo = $conexion->getConnection();
+        $sql = "SELECT c.* FROM cita c JOIN vehiculo v ON c.vehiculo_matricula = v.matricula WHERE v.cliente_dni = :dni  AND c.estado IN ('en_reparacion', 'finalizada') ORDER BY c.fecha DESC LIMIT 1";
+        $stmt = $pdo->prepare($sql);
+        $stmt->bindParam(':dni', $dni, PDO::PARAM_STR);
+
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+    public static function contarPorEstado($dni) {
+        $conexion = Conexion::getInstance()->getConnection();
+        $sql = "SELECT c.estado, COUNT(*) AS total
+                FROM cita c
+                JOIN vehiculo v ON c.vehiculo_matricula = v.matricula
+                WHERE v.cliente_dni = :dni
+                GROUP BY c.estado";
+        $stmt = $conexion->prepare($sql);
+        $stmt->bindParam(':dni', $dni);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+
+    public static function getCitasPorMecanico($login){
+        $conexion = Conexion::getInstance();
+        $pdo = $conexion->getConnection();
+        $sql = "SELECT * FROM cita WHERE mecanico_login = :login ORDER BY fecha DESC";
+        $stmt = $pdo->prepare($sql);
+        $stmt->bindParam(':login', $login, PDO::PARAM_STR);
+
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+
+    /**
+     * Busca una cita por su id.
+     * Devuelve un objeto Cita si existe, o null si no hay ninguna con ese id.
+     * Se usa en mecanico_sw.php para cambiar el estado, imputar horas y añadir piezas.
+     */
+    public static function buscarPorId($id_cita){
+        $conexion = Conexion::getInstance();
+        $pdo = $conexion->getConnection();
+        $sql = "SELECT * FROM cita WHERE id_cita = :id_cita";
+        $stmt = $pdo->prepare($sql);
+        $stmt->bindParam(':id_cita', $id_cita, PDO::PARAM_INT);
+        $stmt->execute();
+        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($fila === false) {
+            return null;
+        }
+
+        // Convertimos la fila en un objeto para poder usar update() y añadirPieza()
+
+        return new Cita(
+            $fila['vehiculo_matricula'],
+            $fila['mecanico_login'],
+            $fila['fecha'],
+            $fila['motivo'],
+            $fila['estado'],
+            $fila['horas_trabajadas'],
+            $fila['id_cita']
+        );
+    }
+
+
+    public static function getTodasCitasConDatos(){
+        $conexion = Conexion::getInstance();
+        $pdo = $conexion->getConnection();
+        $sql = "SELECT c.*, v.marca, v.modelo, cl.nombre, cl.apellidos, f.numero_factura
+                FROM cita c
+                JOIN vehiculo v ON c.vehiculo_matricula = v.matricula
+                JOIN cliente cl ON v.cliente_dni = cl.dni
+                LEFT JOIN factura f ON c.id_cita = f.id_cita
+                ORDER BY ABS(DATEDIFF(c.fecha, CURDATE()))";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+    }
 }
+
+

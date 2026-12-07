@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Panel de administración de Monkey Garage: gestión de usuarios y roles.">
+        <title>Monkey Garage - Administración</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="../assets/css/comun.css">
+        <link rel="stylesheet" href="../assets/css/panel-personal.css">
+    </head>
+    <body class="panel-personal">
+        <div class="layout">
+            <aside class="sidebar">
+                <div class="logo">
+                    <img src="../assets/img/logo.png" alt="Logo Monkey Garage">
+                    <span>Monkey Garage</span>
+                </div>
+
+                <p class="seccion">Administración</p>
+                <nav>
+                    <a href="#" class="activo" data-seccion="resumen">Resumen</a>
+                    <a href="#" data-seccion="usuarios">Usuarios</a>
+                </nav>
+
+                <div class="usuario">
+                    <span class="avatar" id="usuario-avatar"></span>
+                    <div>
+                        <strong id="usuario-nombre"></strong>
+                        <small id="usuario-login"></small>
+                    </div>
+                </div>
+                <button type="button" class="cerrar-sesion">Cerrar sesión</button>
+            </aside>
+
+            <main class="contenido">
+                <header class="cabecera">
+                    <div>
+                        <p class="ruta">Administración</p>
+                        <h1>Hola, <span id="nombre-usuario"></span></h1>
+                    </div>
+                    <div>
+                        <a href="../oficina/" class="btn btn-secundario">Ir al panel de oficina</a>
+                        <button type="button" class="btn btn-principal" id="btn-nuevo-usuario">+ Nuevo usuario</button>
+                    </div>
+                </header>
+
+                <!-- Tarjetas: cuántos usuarios hay de cada rol -->
+                <section class="tarjetas-resumen" data-seccion="resumen">
+                    <article class="tarjeta">
+                        <p class="etiqueta">Mecánicos</p>
+                        <strong class="valor" id="resumen-mecanicos">0</strong>
+                        <small>Cuentas de taller</small>
+                    </article>
+                    <article class="tarjeta">
+                        <p class="etiqueta">Oficina</p>
+                        <strong class="valor" id="resumen-oficina">0</strong>
+                        <small>Cuentas de oficina</small>
+                    </article>
+                    <article class="tarjeta">
+                        <p class="etiqueta">Administradores</p>
+                        <strong class="valor" id="resumen-admin">0</strong>
+                        <small>Gestionan usuarios</small>
+                    </article>
+                    <article class="tarjeta">
+                        <p class="etiqueta">Clientes</p>
+                        <strong class="valor" id="resumen-clientes">0</strong>
+                        <small>Registrados en la web</small>
+                    </article>
+                </section>
+
+                <section class="bloque" data-seccion="usuarios">
+                    <header class="cabecera-seccion">
+                        <h2>Usuarios</h2>
+                        <input id="buscar-usuario" class="buscador" type="search" placeholder="Buscar por correo, código o nombre" aria-label="Buscar usuario">
+                    </header>
+
+                    <!-- Filtro: el JS solo enseña las filas del grupo elegido -->
+                    <nav class="filtros" id="filtros-rol" aria-label="Filtrar por tipo de usuario" style="margin-bottom: 12px">
+                        <a href="#" class="activo" data-filtro="todos">Todos</a>
+                        <a href="#" data-filtro="personal">Personal</a>
+                        <a href="#" data-filtro="cliente">Clientes</a>
+                    </nav>
+
+                    <p id="mensaje-usuarios" class="mensaje"></p>
+
+                    <div class="tabla-contenedor">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Login</th>
+                                    <th>Nombre</th>
+                                    <th>Rol</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-usuarios"></tbody>
+                        </table>
+                    </div>
+
+                    <nav class="paginador" id="paginador-usuarios" aria-label="Páginas"></nav>
+                </section>
+            </main>
+        </div>
+
+        <!-- Modal para crear una cuenta de personal -->
+        <div id="modal-usuario" class="modal-fondo">
+            <div class="modal-caja">
+                <button type="button" id="cerrar-modal-usuario" class="modal-cerrar" aria-label="Cerrar">X</button>
+                <h2 id="titulo-form-usuario">Nuevo usuario</h2>
+
+                <form id="form-usuario" class="form-usuario">
+                    <label for="fu-login">Código</label>
+                    <input id="fu-login" type="text" placeholder="Ej: MC03" required>
+
+                    <label for="fu-nombre">Nombre</label>
+                    <input id="fu-nombre" type="text" placeholder="Nombre y apellidos" required>
+
+                    <!-- La contraseña solo se pide al crear -->
+                    <div id="campo-password" class="form-usuario">
+                        <label for="fu-password">Contraseña</label>
+                        <input id="fu-password" type="password">
+                    </div>
+
+                    <!-- El rol se elige al crear y al editar (menos al admin) -->
+                    <div id="campo-rol" class="form-usuario">
+                        <label for="fu-rol">Rol</label>
+                        <select id="fu-rol">
+                            <option value="mecanico">Mecánico</option>
+                            <option value="oficina">Oficina</option>
+                        </select>
+                    </div>
+
+                    <p id="mensaje-form-usuario" class="mensaje"></p>
+
+                    <button type="submit" class="btn btn-principal">Guardar</button>
+                </form>
+            </div>
+        </div>
+
+        <script src="../assets/js/api.js"></script>
+        <script src="../assets/js/admin.js"></script>
+    </body>
+</html>
