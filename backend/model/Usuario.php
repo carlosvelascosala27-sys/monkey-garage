@@ -92,7 +92,7 @@ class Usuario{
         try{
             $conexion = Conexion::getInstance();
             $pdo = $conexion->getConnection();
-            $sql = "SELECT login, nombre, rol FROM usuario";
+            $sql = "SELECT login, nombre, rol FROM usuario ORDER BY rol, login";
             $stmt = $pdo->prepare($sql);
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
