@@ -885,6 +885,32 @@ body.panel-personal {
     overflow-y: auto;
 }
 
+/* ---------- Formulario de usuarios (panel admin) ---------- */
+.form-usuario {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-usuario label {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--gris);
+}
+
+.form-usuario input,
+.form-usuario select {
+    margin-top: 0;
+}
+
+.form-usuario button[type="submit"] {
+    margin-top: 20px;
+}
+
+.modal-caja h2 {
+    margin: 0 0 8px;
+}
+
 /* ---------- Tablet (menos de 1032 px) ---------- */
 @media (max-width: 1032px) {
     .layout {

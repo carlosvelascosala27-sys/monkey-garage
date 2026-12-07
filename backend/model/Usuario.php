@@ -191,6 +191,19 @@ class Usuario{
         return $this->auth_key;
 
     }
+    // Devuelve solo el personal (admin, oficina y mecánicos), sin la contraseña
+    public static function getPersonal(){
+        try{
+            $conexion = Conexion::getInstance();
+            $pdo = $conexion->getConnection();
+            $sql = "SELECT login, nombre, rol FROM usuario WHERE rol <> 'cliente' ORDER BY rol, login";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }catch(Exception $e){
+            throw new Exception($e->getMessage(), 1);
+        }
+    }
 
 
 }

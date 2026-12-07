@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="Panel de administración de Monkey Garage: usuarios, repuestos y métricas del taller.">
+        <meta name="description" content="Panel de administración de Monkey Garage: gestión de usuarios y roles.">
         <title>Monkey Garage - Administración</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,6 @@
                 <nav>
                     <a href="#" class="activo" data-seccion="resumen">Resumen</a>
                     <a href="#" data-seccion="usuarios">Usuarios</a>
-                    <a href="#" data-seccion="repuestos">Repuestos <span class="contador" id="contador-repuestos">0</span></a>
                 </nav>
 
                 <div class="usuario">
@@ -39,103 +38,50 @@
             <main class="contenido">
                 <header class="cabecera">
                     <div>
-                        <p class="ruta">Administración / Resumen</p>
-                        <h1>Estado del taller</h1>
+                        <p class="ruta">Administración</p>
+                        <h1>Hola, <span id="nombre-usuario"></span></h1>
                     </div>
-                    <button type="button" class="btn btn-principal" id="btn-nuevo-usuario">+ Nuevo usuario</button>
+                    <div>
+                        <a href="../oficina/" class="btn btn-secundario">Ir al panel de oficina</a>
+                        <button type="button" class="btn btn-principal" id="btn-nuevo-usuario">+ Nuevo usuario</button>
+                    </div>
                 </header>
 
+                <!-- Tarjetas: cuántos usuarios hay de cada rol -->
                 <section class="tarjetas-resumen" data-seccion="resumen">
-                    <article class="tarjeta urgente">
-                        <p class="etiqueta">Poco stock</p>
-                        <strong class="valor" id="resumen-stock-bajo">0</strong>
-                        <small>Repuestos con menos de 10 uds</small>
+                    <article class="tarjeta">
+                        <p class="etiqueta">Mecánicos</p>
+                        <strong class="valor" id="resumen-mecanicos">0</strong>
+                        <small>Cuentas de taller</small>
+                    </article>
+                    <article class="tarjeta">
+                        <p class="etiqueta">Oficina</p>
+                        <strong class="valor" id="resumen-oficina">0</strong>
+                        <small>Cuentas de oficina</small>
+                    </article>
+                    <article class="tarjeta">
+                        <p class="etiqueta">Administradores</p>
+                        <strong class="valor" id="resumen-admin">0</strong>
+                        <small>Gestionan usuarios</small>
                     </article>
                     <article class="tarjeta">
                         <p class="etiqueta">Clientes</p>
                         <strong class="valor" id="resumen-clientes">0</strong>
-                        <small id="resumen-vehiculos">0 vehículos registrados</small>
-                    </article>
-                    <article class="tarjeta">
-                        <p class="etiqueta">Citas</p>
-                        <strong class="valor" id="resumen-citas">0</strong>
-                        <small id="resumen-sin-confirmar">0 sin confirmar</small>
-                    </article>
-                    <article class="tarjeta">
-                        <p class="etiqueta">Facturado</p>
-                        <strong class="valor" id="resumen-facturado">0,00 €</strong>
-                        <small id="resumen-facturas">0 facturas, IVA incluido</small>
+                        <small>Registrados en la web</small>
                     </article>
                 </section>
-
-                <section class="bloque" data-seccion="resumen">
-                    <header class="cabecera-seccion">
-                        <h2>Citas por estado</h2>
-                        <span class="secundario" id="total-citas">0 citas</span>
-                    </header>
-
-                    <!-- El JS pone en cada span style.flex = número de citas de ese estado -->
-                    <div class="barra-estados" id="barra-estados" role="img" aria-label="Citas por estado">
-                        <span data-estado="pendiente"></span>
-                        <span data-estado="confirmada"></span>
-                        <span data-estado="en_reparacion"></span>
-                        <span data-estado="finalizada"></span>
-                        <span data-estado="cancelada"></span>
-                    </div>
-
-                    <ul class="leyenda">
-                        <li><span><span class="muestra pendiente"></span>Pendientes</span><strong id="estado-pendiente">0</strong></li>
-                        <li><span><span class="muestra confirmada"></span>Confirmadas</span><strong id="estado-confirmada">0</strong></li>
-                        <li><span><span class="muestra en_reparacion"></span>En reparación</span><strong id="estado-en_reparacion">0</strong></li>
-                        <li><span><span class="muestra finalizada"></span>Finalizadas</span><strong id="estado-finalizada">0</strong></li>
-                        <li><span><span class="muestra cancelada"></span>Canceladas</span><strong id="estado-cancelada">0</strong></li>
-                    </ul>
-                </section>
-
-                <div class="columnas iguales">
-                    <section class="bloque" data-seccion="resumen">
-                        <header class="cabecera-seccion">
-                            <h2>Horas por mecánico</h2>
-                        </header>
-
-                        <!-- Ejemplo de cada fila (el ancho del relleno es el % respecto al que más horas tiene):
-                        <div class="metrica">
-                            <span>Lucía Ferrer</span>
-                            <div class="pista"><div class="relleno" style="width: 100%"></div></div>
-                            <strong class="numero">7,5 h</strong>
-                        </div>
-                        -->
-                        <div id="lista-horas"></div>
-                    </section>
-
-                    <section class="bloque destacado" data-seccion="repuestos">
-                        <header class="cabecera-seccion">
-                            <h2>Repuestos con poco stock</h2>
-                            <a href="#">Ver catálogo</a>
-                        </header>
-
-                        <!-- Ejemplo de cada li:
-                        <li>
-                            <div><strong>Kit de embrague</strong><span class="secundario">KIT-EMB, 260,00 €</span></div>
-                            <span class="stock-bajo">3 uds</span>
-                        </li>
-                        -->
-                        <ul class="lista" id="lista-stock-bajo"></ul>
-                    </section>
-                </div>
 
                 <section class="bloque" data-seccion="usuarios">
                     <header class="cabecera-seccion">
                         <h2>Usuarios</h2>
-                        <input id="buscar-usuario" class="buscador" type="search" placeholder="Buscar por login o nombre" aria-label="Buscar usuario">
+                        <input id="buscar-usuario" class="buscador" type="search" placeholder="Buscar por correo, código o nombre" aria-label="Buscar usuario">
                     </header>
 
-                    <nav class="filtros" id="filtros-rol" aria-label="Filtrar por rol" style="margin-bottom: 12px">
-                        <a href="#" class="activo" data-rol="">Todos</a>
-                        <a href="#" data-rol="admin">Admin</a>
-                        <a href="#" data-rol="oficina">Oficina</a>
-                        <a href="#" data-rol="mecanico">Mecánico</a>
-                        <a href="#" data-rol="cliente">Cliente</a>
+                    <!-- Filtro: el JS solo enseña las filas del grupo elegido -->
+                    <nav class="filtros" id="filtros-rol" aria-label="Filtrar por tipo de usuario" style="margin-bottom: 12px">
+                        <a href="#" class="activo" data-filtro="todos">Todos</a>
+                        <a href="#" data-filtro="personal">Personal</a>
+                        <a href="#" data-filtro="cliente">Clientes</a>
                     </nav>
 
                     <p id="mensaje-usuarios" class="mensaje"></p>
@@ -150,17 +96,6 @@
                                     <th></th>
                                 </tr>
                             </thead>
-                            <!-- Ejemplo de cada fila:
-                            <tr>
-                                <td><strong>OF01</strong></td>
-                                <td>Laura Gómez</td>
-                                <td><span class="rol">Oficina</span></td>
-                                <td class="numero">
-                                    <button type="button" class="btn-texto">Borrar</button>
-                                    <button type="button" class="btn btn-secundario btn-pequeno">Editar</button>
-                                </td>
-                            </tr>
-                            -->
                             <tbody id="tabla-usuarios"></tbody>
                         </table>
                     </div>
@@ -170,14 +105,42 @@
             </main>
         </div>
 
+        <!-- Modal para crear una cuenta de personal -->
         <div id="modal-usuario" class="modal-fondo">
             <div class="modal-caja">
                 <button type="button" id="cerrar-modal-usuario" class="modal-cerrar" aria-label="Cerrar">X</button>
-                <div id="contenido-modal-usuario"></div>
+                <h2 id="titulo-form-usuario">Nuevo usuario</h2>
+
+                <form id="form-usuario" class="form-usuario">
+                    <label for="fu-login">Código</label>
+                    <input id="fu-login" type="text" placeholder="Ej: MC03" required>
+
+                    <label for="fu-nombre">Nombre</label>
+                    <input id="fu-nombre" type="text" placeholder="Nombre y apellidos" required>
+
+                    <!-- La contraseña solo se pide al crear -->
+                    <div id="campo-password" class="form-usuario">
+                        <label for="fu-password">Contraseña</label>
+                        <input id="fu-password" type="password">
+                    </div>
+
+                    <!-- El rol se elige al crear y al editar (menos al admin) -->
+                    <div id="campo-rol" class="form-usuario">
+                        <label for="fu-rol">Rol</label>
+                        <select id="fu-rol">
+                            <option value="mecanico">Mecánico</option>
+                            <option value="oficina">Oficina</option>
+                        </select>
+                    </div>
+
+                    <p id="mensaje-form-usuario" class="mensaje"></p>
+
+                    <button type="submit" class="btn btn-principal">Guardar</button>
+                </form>
             </div>
         </div>
 
         <script src="../assets/js/api.js"></script>
-        <!-- <script src="../assets/js/admin.js"></script> -->
+        <script src="../assets/js/admin.js"></script>
     </body>
 </html>
